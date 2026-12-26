@@ -1,0 +1,306 @@
+:root {
+  --warm-cream: #fdf2dc;
+  --sugar-white: #fff8eb;
+  --amber: #ffab42;
+  --amber-deep: #d96b1f;
+  --cinnamon: #5a2a14;
+  --glass-bg: rgba(34, 18, 10, 0.56);
+  --glass-border: rgba(255, 210, 148, 0.24);
+  --glass-shadow: 0 10px 32px rgba(8, 4, 2, 0.48), inset 0 1px 0 rgba(255, 232, 195, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #140a06;
+  color: var(--warm-cream);
+  font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#hearth-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+#hearth-canvas.is-stirring {
+  cursor: grabbing;
+}
+
+/* Subtle warm vignette keeps edges dreamy without darkening the fire */
+.ambient-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 92% 84% at 45% 52%, transparent 55%, rgba(15, 7, 3, 0.42) 100%),
+    linear-gradient(to top, rgba(14, 6, 3, 0.32) 0%, transparent 18%);
+  z-index: 2;
+}
+
+/* Minimal corner whisper — fades away automatically */
+.hearth-title {
+  position: fixed;
+  top: clamp(14px, 2.8vh, 28px);
+  left: clamp(16px, 2.6vw, 34px);
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+
+.hearth-title .eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 224, 178, 0.76);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+.hearth-title h1 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(18px, 2.1vw, 26px);
+  letter-spacing: 0.02em;
+  color: var(--sugar-white);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 140, 40, 0.25);
+}
+
+.hearth-title.is-hidden {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* Auto-hiding bottom floating control dock */
+.control-dock {
+  position: fixed;
+  bottom: clamp(16px, 3vh, 30px);
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  max-width: calc(100vw - 24px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.control-dock.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
+  pointer-events: none;
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 222, 174, 0.16);
+  background: rgba(255, 210, 150, 0.08);
+  color: var(--warm-cream);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-btn svg[hidden] {
+  display: none !important;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 190, 110, 0.18);
+  border-color: rgba(255, 216, 160, 0.42);
+}
+
+.icon-btn:active {
+  transform: scale(0.93);
+}
+
+.icon-btn.is-active {
+  background: linear-gradient(145deg, rgba(255, 168, 68, 0.38), rgba(209, 98, 28, 0.36));
+  border-color: rgba(255, 200, 120, 0.62);
+  box-shadow: 0 0 18px rgba(255, 148, 42, 0.28);
+  color: #fff6e5;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 222, 174, 0.18);
+  flex-shrink: 0;
+}
+
+/* Interactive twist: Oven Intensity slider */
+.oven-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 0 4px;
+}
+
+.oven-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  min-width: 62px;
+}
+
+.oven-label span:first-child {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: rgba(255, 222, 175, 0.72);
+}
+
+.oven-label strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sugar-white);
+  font-variant-numeric: tabular-nums;
+}
+
+.oven-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: clamp(104px, 18vw, 170px);
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 126, 36, 0.92) 0%,
+    rgba(255, 198, 92, 0.98) var(--fill, 58%),
+    rgba(255, 228, 190, 0.18) var(--fill, 58%),
+    rgba(255, 228, 190, 0.18) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.oven-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fff6dc 0%, #ffba52 55%, #d6671a 100%);
+  border: 2px solid rgba(255, 244, 218, 0.9);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 14px rgba(255, 152, 42, 0.55);
+  transition: transform 0.16s ease;
+}
+
+.oven-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.oven-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #fff6dc 0%, #ffba52 55%, #d6671a 100%);
+  border: 2px solid rgba(255, 244, 218, 0.9);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 14px rgba(255, 152, 42, 0.55);
+  cursor: pointer;
+}
+
+/* Soft contextual hint pill right above dock (auto-fades quickly) */
+.stir-hint {
+  position: fixed;
+  bottom: calc(clamp(16px, 3vh, 30px) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events: none;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 236, 206, 0.85);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(28, 14, 7, 0.36);
+  border: 1px solid rgba(255, 218, 165, 0.12);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transition: opacity 0.8s ease;
+}
+
+.stir-hint.is-hidden {
+  opacity: 0;
+}
+
+/* Small screens */
+@media (max-width: 520px) {
+  .control-dock {
+    padding: 7px 10px;
+    gap: 7px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .oven-label {
+    min-width: 52px;
+  }
+
+  .oven-label span:first-child {
+    font-size: 9px;
+  }
+
+  .oven-label strong {
+    font-size: 11px;
+  }
+}
+
+/* Subtle wake chip in case mouse users hover bottom edge */
+@media (prefers-reduced-motion: reduce) {
+  .control-dock,
+  .hearth-title,
+  .stir-hint {
+    transition: opacity 0.25s ease;
+  }
+}

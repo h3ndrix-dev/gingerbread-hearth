@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+assets/_verify_*.jpg
+assets/_shot_*.png
+_verify_*.mjs
+process_assets.py
+
